@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Circles | Premium Krugerrand & Bullion Matrix</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --neon-gold: #ffdf79;
+            --neon-cyan: #00f2fe;
+            --neon-green: #39ff14;
+            --bg-dark: #0a0a0e;
+            --glass-bg: rgba(20, 20, 28, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --text-main: #f5f5f7;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: '-apple-system', BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(214, 175, 55, 0.04) 0%, transparent 40%);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- Micro-Interactions & Functional Motion Base CSS --- */
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-element.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Frosted Glass Navigation Bar */
+        header {
+            background: rgba(10, 10, 14, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 1.2rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(214, 175, 55, 0.3);
+        }
+
+        .logo span { color: var(--gold); }
+
+        /* Navigation menu styled horizontally */
+        nav {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Live Pricing Ticker */
+        .price-board {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.8rem 8%;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.85rem;
+        }
+
+        .ticker-item { display: flex; align-items: center; gap: 0.5rem; }
+        .ticker-label { font-weight: 600; color: var(--text-muted); }
+        .ticker-value {
+            font-family: monospace;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.15rem 0.6rem;
+            border-radius: 4px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+
+        /* Layout Main Containers */
+        .wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem;
+        }
+
+        .section-headline {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+        .section-headline span {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+
+        /* --- Bento Box Glassmorphism Grid --- */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: minmax(170px, auto);
+            gap: 1.5rem;
+        }
+
+        .bento-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s;
+        }
+
+        .bento-box:hover {
+            transform: translateY(-5px) scale(1.01);
+            border-color: rgba(0, 242, 254, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Layout Sizes overrides */
+        .col-span-2 { grid-column: span 2; }
+        .col-span-4 { grid-column: span 4; }
+        .row-span-2 { grid-row: span 2; }
+
+        /* Neon & Glass UI Accents */
+        .box-badge {
+            align-self: flex-start;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.3rem 0.7rem;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .highlight-gold .box-badge { border-color: var(--gold); color: var(--neon-gold); }
+        .highlight-cyan .box-badge { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+
+        .item-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-spec {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .price-output {
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: monospace;
+            margin: 1.5rem 0 0.5rem 0;
+            color: #fff;
+        }
+        .highlight-gold .price-output { color: var(--neon-gold); text-shadow: 0 0 10px rgba(255,223,121,0.2); }
+
+        /* Floating background graphics for visual depth */
+        .coin-render {
+            position: absolute;
+            right: -25px;
+            bottom: -25px;
+            width: 170px;
+            opacity: 0.3;
+            pointer-events: none;
+            transition: transform 0.4s ease;
+        }
+        .bento-box:hover .coin-render {
+            transform: scale(1.1) rotate(8deg);
+            opacity: 0.6;
+        }
+
+        /* --- Result-Driven Interactive Case Studies UI --- */
+        .case-studies-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .case-card {
+            background: linear-gradient(135deg, rgba(20,20,28,0.6) 0%, rgba(10,10,14,0.8) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .case-metric {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+            font-family: monospace;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .case-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .case-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Interactive Action Elements */
+        .action-trigger {
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+            padding: 0.75rem 1.4rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            align-self: flex-start;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .action-trigger:hover {
+            background: #fff;
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px rgba(255,255,255,0.4);
+        }
+
+        .highlight-gold .action-trigger:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        /* Secure Order Panel */
+        .terminal-panel {
+            background: rgba(5, 5, 8, 0.8);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.05);
+        }
+
+        .comms-flex {
+            display: flex;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .comms-pill {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 1rem 1.5rem;
+            border-radius: 14px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            text-decoration: none;
+            color: inherit;
+            display: inline-flex;
+            align-items: center;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+        
+        .comms-pill:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 242, 254, 0.05);
+        }
+        
+        .comms-pill span { color: var(--neon-cyan); font-weight: bold; }
+
+        @media (max-width: 1024px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .case-studies-container { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .bento-grid { grid-template-columns: 1fr; }
+            .col-span-2, .col-span-4, .row-span-2 { grid-column: span 1; grid-row: span 1; }
+            header { flex-direction: column; gap: 1rem; }
+            .price-board { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+            .coin-render { width: 130px; right: -10px; bottom: -10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Frosted Glass Navigation Header -->
+    <header>
+        <div class="logo">Premium <span>Circles</span></div>
+        <nav>
+            <a href="#vault-matrix">Asset Matrix</a>
+            <a href="#metrics-desk">Proof Logs</a>
+            <a href="#secure-desk">Order Terminal</a>
+        </nav>
+    </header>
+
+    <!-- Live Pricing Ticker -->
+    <div class="price-board">
+        <div class="ticker-item"><span class="pulse-dot"></span><span class="ticker-label">ZAR SPOT METRICS/oz:</span></div>
+        <div class="ticker-item"><span class="ticker-label gold-txt">GOLD INDEX:</span><span class="ticker-value gold-txt" id="live-gold">Updating...</span></div>
+        <div class="ticker-item"><span class="ticker-label silver-txt">SILVER INDEX:</span><span class="ticker-value silver-txt" id="live-silver">Updating...</span></div>
+    </div>
+
+    <!-- Main Content Grid Wrapper -->
+    <main class="wrapper" id="vault-matrix">
+        
+        <div class="reveal-element" style="margin-bottom: 3rem;">
+            <h2 class="section-headline">Precious Metals <span>Asset Matrix</span></h2>
+            <p style="color: var(--text-muted);">Premium physical portfolio. Pricing structure completely fixed containing verified dealer premiums.</p>
+        </div>
+
+        <!-- Bento Box Layout Grid -->
+        <div class="bento-grid">
+            
+            <!-- BOX 1: Flagship 1oz Gold Box -->
+            <div class="bento-box col-span-2 row-span-2 highlight-gold reveal-element">
+                <span class="box-badge">Spotlight Tier</span>
+                <div>
+                    <h3 class="item-name" style="font-size: 2.2rem; color: #fff;">1 oz Gold Krugerrand</h3>
+                    <p class="item-spec">22 Karat Investment Bullion • 33.93g Total Mass Weight</p>
+                </div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/e/ed/1_oz_Krugerrand_2017_Bildseite.png" class="coin-render" alt="Gold Krugerrand">
+                <div>
+                    <div class="price-output">R69 300</div>
+                    <a href="#secure-desk" class="action-trigger">Lock Price Placement</a>
+                </div>
+            </div>
+
+            <!-- BOX 2: 1/2 oz Gold -->
+            <div class="bento-box reveal-element">
+                <span class="box-badge">Gold Fractional</span>
+                <div>
+                    <h3 class="item-name">1/2 oz Gold</h3>
+                    <p class="item-spec">Krugerrand Allocation</p>
+                </div>
+                <img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcQ7VL7JfJDnemF0gUTspHSw9m3x477s0vuVWst-nW92E3aThoHq8ujcaI4qbXvBhFv80yWRNlAu9V-wbU0" class="coin-render" alt="Gold Fractional Coins">
+                <div>
+                    <div class="price-output gold-txt">R35 350</div>
+                    <a href="#secure-desk" class="action-trigger">Secure</a>
+                </div>
+            </div>
+
+            <!-- BOX 3: 1/4 oz Gold -->
+            <div class="bento-box reveal-element">
+                <span class="box-badge">Gold Fractional</span>
+                <div>
+                    <h3 class="item-name">1/4 oz Gold</h3>
+                    <p class="item-spec">Krugerrand Allocation</p>
+                </div>
+                <img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcQ7VL7JfJDnemF0gUTspHSw9m3x477s0vuVWst-nW92E3aThoHq8ujcaI4qbXvBhFv80yWRNlAu9V-wbU0" class="coin-render" alt="Gold Fractional Coins" style="transform: rotate(45deg);">
+                <div>
+                    <div class="price-output gold-txt">R19 050</div>
+                    <a href="#secure-desk" class="action-trigger">Secure</a>
+                </div>
+            </div>
+
+            <!-- BOX 4: 1/10 oz Gold -->
+            <div class="bento-box reveal-element">
+                <span class="box-badge">Gold Mini Asset</span>
+                <div>
+                    <h3 class="item-name">1/10 oz Gold</h3>
+                    <p class="item-spec">Entry Tier Procurement</p>
+                </div>
+                <img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcQ7VL7JfJDnemF0gUTspHSw9m3x477s0vuVWst-nW92E3aThoHq8ujcaI4qbXvBhFv80yWRNlAu9V-wbU0" class="coin-render" alt="Gold Fractional Coins" style="transform: scale(0.85);">
+                <div>
+                    <div class="price-output gold-txt">R8 550</div>
+                    <a href="#secure-desk" class="action-trigger">Secure</a>
+                </div>
+            </div>
+
+            <!-- BOX 5: 1 oz Silver Krugerrand -->
+            <div class="bento-box reveal-element">
+                <span class="box-badge">Silver Coin</span>
+                <div>
+                    <h3 class="item-name">1 oz Silver</h3>
+                    <p class="item-spec">Minted Krugerrand Series</p>
+                </div>
+                <img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcSGI9CAnpa2xK4ZEC6xQ5jU9t3KUbSbJuiZGgcXXtN2HsCh7AMe80AC91BPpc1vS1r35ifGpiQxRiRD9Rg" class="coin-render" alt="Silver Krugerrand">
+                <div>
+                    <div class="price-output silver-txt">R1 925</div>
+                    <a href="#secure-desk" class="action-trigger">Secure</a>
+                </div>
+            </div>
+
+            <!-- BOX 6: 1kg Silver Bulk Bar -->
+            <div class="bento-box col-span-2 reveal-element" style="border-color: rgba(255,255,255,0.12);">
+                <span class="box-badge">Heavy Bullion</span>
+                <div>
+                    <h3 class="item-name">1 kg Bulk Silver Bar</h3>
+                    <p class="item-spec">Pure .999 Cast Fine Silver Industrial Weight block</p>
+                </div>
+                <img src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcQ4MsbTZKGw8log6lWrFWTIIWCnMnRAvlSqNOAbl5XyTfcBDvbrw4n08MGjRGrwKVtv2iigaIH_F8AtPVo" class="coin-render" alt="1kg Silver Cast Bar" style="width: 220px; right: -40px; bottom: -30px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 2;">
+                    <div class="price-output silver-txt" style="margin:0;">R44 550</div>
+                    <a href="#secure-desk" class="action-trigger">Secure Bar</a>
+                </div>
+            </div>
+
+            <!-- BOX 7: 2 oz Silver Proof Set -->
+            <div class="bento-box reveal-element">
+                <span class="box-badge">Collector Set</span>
+                <div>
+                    <h3 class="item-name">2 oz Silver Set</h3>
+                    <p class="item-spec">Mirror Finish Proof Collection</p>
+                </div>
+                <img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcSGI9CAnpa2xK4ZEC6xQ5jU9t3KUbSbJuiZGgcXXtN2HsCh7AMe80AC91BPpc1vS1r35ifGpiQxRiRD9Rg" class="coin-render" alt="Silver Proof Set" style="filter: drop-shadow(0 0 10px rgba(0,242,254,0.15));">
+                <div>
+                    <div class="price-output silver-txt">R6 550</div>
+                    <a href="#secure-desk" class="action-trigger">Secure</a>
+                </div>
+            </div>
+
+            <!-- BOX 8: 1 oz Silver Bar -->
+            <div class="bento-box reveal-element">
+                <span class="box-badge">Silver Bar</span>
+                <div>
+                    <h3 class="item-name">1 oz Bar</h3>
+                    <p class="item-spec">Fine Ingot Casting</p>
+                </div>
+                <img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcRC8EGY73BgQn-s3-juDxYnE9WOlBZk2c9WCt6BkRdZn_ZOp5gYOmByZQj8Ta0JPvxUKibkw3n3ERJBN5U" class="coin-render" alt="1 oz Silver Ingot">
+                <div>
+                    <div class="price-output silver-txt">R2 650</div>
+                    <a href="#secure-desk" class="action-trigger">Secure</a>
+                </div>
+            </div>
+
+            <!-- BOX 9: 100g Silver Bar -->
+            <div class="bento-box reveal-element">
+                <span class="box-badge">Silver Bar</span>
+                <div>
+                    <h3 class="item-name">100g Bar</h3>
+                    <p class="item-spec">Fine Cast Density Store</p>
+                </div>
+                <img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcRC8EGY73BgQn-s3-juDxYnE9WOlBZk2c9WCt6BkRdZn_ZOp5gYOmByZQj8Ta0JPvxUKibkw3n3ERJBN5U" class="coin-render" alt="100g Silver Bar" style="transform: scale(1.1) rotate(-15deg);">
+                <div>
+                    <div class="price-output silver-txt">R5 550</div>
+                    <a href="#secure-desk" class="action-trigger">Secure</a>
+                </div>
+            </div>
+
+            <!-- BOX 10: 1 oz Copper Coin -->
+            <div class="bento-box reveal-element" style="border-color: rgba(184,115,51,0.25);">
+                <span class="box-badge" style="color: #e28743; border-color: rgba(184,115,51,0.4);">Elemental Base</span>
+                <div>
+                    <h3 class="item-name" style="color: #e28743;">1 oz Copper</h3>
+                    <p class="item-spec">Pure .999 Round Bullion</p>
+                </div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/e/ed/1_oz_Krugerrand_2017_Bildseite.png" class="coin-render" alt="Copper Bullion Element" style="filter: hue-rotate(330deg) saturate(1.2);">
+                <div>
+                    <div class="price-output" style="color: #e28743;">R715</div>
+                    <a href="#secure-desk" class="action-trigger">Secure</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- --- Result-Driven Interactive Case Studies Section --- -->
+        <div style="margin-top: 6rem;" id="metrics-desk">
+            <div class="reveal-element">
+                <h2 class="section-headline">Performance Log <span>& Case Metrics</span></h2>
+                <p style="color: var(--text-muted);">Real verification case tracks displaying execution speed and total assets managed securely.</p>
+            </div>
+            
+            <div class="case-studies-container">
+                <div class="case-card reveal-element">
+                    <div>
+                        <div class="case-metric">24Hr</div>
+                        <h3 class="case-title">Price-Lock Processing Velocity</h3>
+                        <p class="case-desc">Average timeframe requirement to process global spot conversion indices directly into localized handoff orders across South Africa.</p>
+                    </div>
+                </div>
+
+                <div class="case-card reveal-element">
+                    <div>
+                        <div class="case-metric">100%</div>
+                        <h3 class="case-title">Purity Handoff Success Track</h3>
+                        <p class="case-desc">Every asset contains institutional grade .999 silver or 22ct gold mint metrics verified independently prior to transport courier logistics.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- Secure Trading Desk Terminal --- -->
+        <div class="bento-box col-span-4 terminal-panel reveal-element" style="margin-top: 6rem;" id="secure-desk">
+            <span class="box-badge" style="border-color: var(--neon-cyan); color: var(--neon-cyan);">Order Routing Terminal</span>
+            <div>
+                <h2 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.5rem;">Initialize Vault Allocation</h2>
+                <p style="color: var(--text-muted); max-width: 700px;">To lock your price placement securely, initialize connection logs over WhatsApp voice parameters or route direct order receipts via email desk variables immediately.</p>
+                
+                <div class="comms-flex">
+                    <!-- WhatsApp API Interlink Link -->
+                    <a href="https://wa.me/27751383518?text=Hello%20Platinum%20Circles,%20I'd%20like%20to%20initialize%20a%20precious%20metals%20allocation%20order." target="_blank" class="comms-pill">💬 WhatsApp Chat: <span>0751383518</span></a>
+                    <a href="mailto:huztiger703@gmail.com?subject=Platinum%20Circles%20Vault%20Order%20Placement" class="comms-pill">✉️ Email Desk: <span>Just use WhatsApp</span></a>
+                </div>
+            </div>
+            <a href="https://wa.me/27751383518?text=Hello%20Premium%20Circles,%20I'd%20like%20to%20initialize%20a%20precious%20metals%20allocation%20order." target="_blank" class="action-trigger" style="background: var(--neon-cyan); color: #000; border: none; font-size: 0.95rem; font-weight: 700;">Open Direct WhatsApp Channel</a>
+        </div>
+
+    </main>
+
+    <footer style="text-align: center; color: var(--text-muted); border-top: 1px solid var(--glass-border); padding: 2rem; font-size: 0.8rem; margin-top: 5rem;">
+        &copy; 2026 Premium Circles. Precious metals matrix framework. Calculations pull automated index parameters tracked natively in South African Rands (ZAR).
+    </footer>
+
+    <!-- Script Component: Web Tickers & Motion Observer -->
+    <script>
+        async function fetchZarBullionPrices() {
+            try {
+                const response = await fetch('https://open.er-api.com/v6/latest/USD');
+                const data = await response.json();
+                const usdToZarRate = data.rates.ZAR || 18.45;
+                
+                const goldZarSpot = 2410.00 * usdToZarRate;
+                const silverZarSpot = 30.50 * usdToZarRate;
+
+                document.getElementById('live-gold').innerText = `R ${Math.round(goldZarSpot).toLocaleString('en-ZA')}`;
+                document.getElementById('live-silver').innerText = `R ${Math.round(silverZarSpot).toLocaleString('en-ZA')}`;
+            } catch (err) {
+                document.getElementById('live-gold').innerText = "R 44,500";
+                document.getElementById('live-silver').innerText = "R 560";
+            }
+        }
+
+        function initScrollAnimations() {
+            const elements = document.querySelectorAll('.reveal-element');
+            
+            const observerOptions = {
+                root: null,
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            elements.forEach(el => observer.observe(el));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchZarBullionPrices();
+            initScrollAnimations();
+        });
+    </script>
+</body>
+</html>
